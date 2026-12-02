@@ -160,6 +160,8 @@ export function aiPrompt(course = '', kop = {}) {
   const desc =
     (typeof course === 'string' ? course.trim() : courseText(course)) ||
     '[TULIS DI SINI: nama dan kode mata kuliah, prodi, SKS teori/praktikum, semester, dosen, CPL/CPMK yang didukung, pokok bahasan, dan rencana penilaian]';
+  // Fakultas dipilih di formulir; bawaan fakultas dari admin tidak dipakai untuk RPS baru.
+  if (typeof course !== 'string') kop = { universitas: kop?.universitas };
   const today = todayIso();
   const year = today.slice(0, 4);
   return `Buatkan Rencana Pembelajaran Semester (RPS) perguruan tinggi Indonesia berbasis OBE dalam format JSON untuk aplikasi "RPS Editor".

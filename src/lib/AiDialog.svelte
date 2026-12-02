@@ -24,6 +24,10 @@
   const PAGES = ['Mata kuliah', 'Capaian pembelajaran', 'Materi, referensi, penilaian', 'Prompt dan hasil'];
   const LAST = PAGES.length - 1;
   const onForm = $derived(draft.mode === 'new' && draft.page < LAST);
+  // Isian wajib sebelum lanjut dari halaman pertama.
+  const missing = $derived(
+    !draft.course.nama.trim() ? 'Isi nama mata kuliah dulu.' : !draft.course.fakultas ? 'Pilih fakultas dulu.' : ''
+  );
   const go = (p) => (draft.page = Math.max(0, Math.min(LAST, p)));
   // Tur: buka halaman formulir yang memuat sorotannya.
   const tourSteps = AI_TOUR.map((s) => {
@@ -102,7 +106,7 @@
     <ol class="steps" aria-label="Langkah">
       {#each PAGES as label, p}
         <li>
-          <button type="button" class:on={draft.page === p} class:done={draft.page > p} aria-current={draft.page === p ? 'step' : undefined} disabled={p > 0 && !draft.course.nama.trim()} onclick={() => go(p)}>
+          <button type="button" class:on={draft.page === p} class:done={draft.page > p} aria-current={draft.page === p ? 'step' : undefined} disabled={p > 0 && !!missing} onclick={() => go(p)}>
             <span class="dot">{p + 1}</span><span class="lbl">{label}</span>
           </button>
         </li>
@@ -130,7 +134,7 @@
           <label class="f">
             <span>Fakultas</span>
             <select bind:value={c.fakultas}>
-              <option value="">{DEFAULTS.fakultas ? `Bawaan (${DEFAULTS.fakultas})` : '— pilih fakultas —'}</option>
+              <option value="" disabled>— pilih fakultas —</option>
               {#each FAKULTAS_UB as f}<option value={f}>{f.replace(/^FAKULTAS /, 'Fakultas ').replace(/\B[A-Z]+/g, (w) => w.toLowerCase()).replace(/ Dan /g, ' dan ')}</option>{/each}
             </select>
           </label>
@@ -181,8 +185,8 @@
     <div class="nav">
       {#if draft.page > 0}<button type="button" class="btn" onclick={() => go(draft.page - 1)}>Kembali</button>{/if}
       <span class="grow"></span>
-      {#if !c.nama.trim()}<small class="hint">Isi nama mata kuliah dulu.</small>{/if}
-      <button type="button" class="btn primary" disabled={!c.nama.trim()} onclick={() => go(draft.page + 1)}>{draft.page === LAST - 1 ? 'Lanjut ke prompt' : 'Lanjut'}</button>
+      {#if missing}<small class="hint">{missing}</small>{/if}
+      <button type="button" class="btn primary" disabled={!!missing} onclick={() => go(draft.page + 1)}>{draft.page === LAST - 1 ? 'Lanjut ke prompt' : 'Lanjut'}</button>
     </div>
   {:else}
   {#if draft.mode !== 'new'}
