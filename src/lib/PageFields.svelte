@@ -3,6 +3,8 @@
   let openPick = $state(null);
   // Baris yang sedang diseret ('r:<daftar>:<id>'); barisnya diredupkan di semua halaman.
   let dragRow = $state(null);
+  // Daftar prodi Katalog Kurikulum untuk panel fakultas/departemen/prodi (dimuat sekali, bersama semua halaman).
+  let unitCats = $state(null);
 </script>
 
 <script>
@@ -17,6 +19,8 @@
   import RichField from './RichField.svelte';
   import ContextMenu from './ContextMenu.svelte';
   import Icon from './Icon.svelte';
+  import * as Faculty from './faculty.svelte.js';
+  import { faculty } from './faculty.svelte.js';
 
   // Lapisan isian di atas halaman: teks diketik langsung pada posisinya di dokumen. Teks isian transparan
   // sehingga yang terlihat tetap hasil render SVG (sama dengan PDF); hanya kursor dan seleksi dari isian.
@@ -354,6 +358,14 @@
     asStep(() => set(path, order.filter((v) => (v === value ? !on : cur.includes(v)))));
   }
 
+  // Daftar prodi dari Katalog Kurikulum untuk panel fakultas/departemen/prodi; dimuat sekali saat panel dibuka.
+  const unitCatalog = () => unitCats ?? [];
+  $effect(() => {
+    if (!openPick?.includes('pk:unit') || !faculty.user || unitCats !== null) return;
+    unitCats = [];
+    Faculty.listCurricula().then((l) => (unitCats = l), () => {});
+  });
+
   function closePick(e) {
     if (openPick && !e.target.closest?.('.pop, .f-pick')) openPick = null;
   }
@@ -478,7 +490,7 @@
     (f.size ? `font-size:calc(${f.size * PT} * var(--mm));` : '');
   /** Isi isian yang terbelah antarhalaman digeser ke atas sejumlah baris yang sudah tampil sebelumnya. */
   const inner = (f) =>
-    `top:calc(${-f.skip * f.size * PT * 1.2} * var(--mm));height:calc(${f.h + f.skip * f.size * PT * 1.2} * var(--mm));` +
+    `top:calc(${-(f.skip ?? 0) * f.size * PT * 1.2} * var(--mm));height:calc(${f.h + (f.skip ?? 0) * f.size * PT * 1.2} * var(--mm));` +
     (f.lead ? `text-indent:calc(${f.lead} * var(--mm));` : '');
   const popUp = (f) => f.y + f.h > pageH * 0.62;
 </script>
@@ -602,6 +614,28 @@
                 <label>Teori <input type="number" min="0" max="10" value={doc.identitas.sksTeori} oninput={(e) => (doc.identitas.sksTeori = Math.max(0, +e.currentTarget.value || 0))} /></label>
                 <label>Praktikum <input type="number" min="0" max="10" value={doc.identitas.sksPraktikum} oninput={(e) => (doc.identitas.sksPraktikum = Math.max(0, +e.currentTarget.value || 0))} /></label>
               </div>
+            {:else if f.type === 'unit'}
+              {@const cats = unitCatalog()}
+              <div class="col">
+                <label>Fakultas <input value={doc.identitas.fakultas} placeholder="mis. Fakultas Ilmu Komputer" oninput={(e) => (doc.identitas.fakultas = e.currentTarget.value)} /></label>
+                <label>Departemen <input value={doc.identitas.departemen} placeholder="mis. Teknik Informatika" oninput={(e) => (doc.identitas.departemen = e.currentTarget.value)} /></label>
+                <label>Program studi <input value={doc.identitas.prodi} placeholder="mis. Teknik Informatika" oninput={(e) => (doc.identitas.prodi = e.currentTarget.value)} /></label>
+              </div>
+              {#if cats.length}
+                <span class="pop-sub">Pilih dari Katalog Kurikulum</span>
+                <div class="opts">
+                  {#each cats as c (c.id)}
+                    <label class="opt">
+                      <input type="radio" checked={doc.identitas.prodi.trim().toLowerCase() === c.nama.trim().toLowerCase()} onchange={() => asStep(() => {
+                        doc.identitas.prodi = c.nama;
+                        if (c.departemen) doc.identitas.departemen = c.departemen;
+                      })} />
+                      <b>{c.nama}</b>{#if c.departemen}<span>{c.departemen}</span>{/if}
+                    </label>
+                  {/each}
+                </div>
+              {/if}
+              <p class="pop-note">Nama universitas tetap dan tidak perlu diubah.</p>
             {:else if f.type === 'semester'}
               <div class="row2">
                 <label>Semester
@@ -991,6 +1025,21 @@
     gap: 8px;
     align-items: end;
     flex-wrap: wrap;
+  }
+  .col {
+    display: grid;
+    gap: 6px;
+  }
+  .col label {
+    display: grid;
+    gap: 2px;
+    font-size: 11px;
+    color: #5b6577;
+  }
+  .pop-note {
+    margin: 0;
+    font-size: 11px;
+    color: #8a93a3;
   }
   .row2 label {
     display: grid;

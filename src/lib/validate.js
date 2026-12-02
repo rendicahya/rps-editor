@@ -33,7 +33,7 @@ export function checkDocument(doc, { reviewYears = 0, today = todayIso() } = {})
     ['mataKuliah', 'Nama mata kuliah'], ['kode', 'Kode mata kuliah'], ['prodi', 'Program studi'], ['departemen', 'Departemen'],
     ['rmk', 'Rumpun mata kuliah'], ['koordinator', 'Koordinator pengelola/RMK'], ['kaprodi', 'Ketua program studi'], ['deskripsi', 'Deskripsi singkat']
   ]) {
-    if (blank(id[key])) add('warn', `${label} belum diisi.`, `id:${key}`);
+    if (blank(id[key])) add('warn', `${label} belum diisi.`, key === 'prodi' || key === 'departemen' ? 'pk:unit' : `id:${key}`);
   }
   if (!id.dosenPengelola.some((d) => d.trim())) add('warn', 'Dosen pengelola mata kuliah belum diisi.', 'id:dosenPengelola:0');
   if (!id.sksTeori && !id.sksPraktikum) add('error', 'Bobot SKS masih 0.', 'pk:sks');

@@ -44,7 +44,7 @@ const LK = [
 export function textFields(doc) {
   const out = [];
   const id = doc.identitas;
-  for (const [key, label] of IDENTITAS) out.push({ obj: id, key, label, ref: 'id:' + key, rich: RICH_IDENTITAS.has(key) });
+  for (const [key, label] of IDENTITAS) out.push({ obj: id, key, label, ref: key === 'prodi' || key === 'departemen' ? 'pk:unit' : 'id:' + key, rich: RICH_IDENTITAS.has(key) });
   id.dosenPengelola.forEach((_, i) => out.push({ obj: id.dosenPengelola, key: i, label: `Dosen pengelola ${i + 1}`, ref: `id:dosenPengelola:${i}` }));
   id.timDosen.forEach((_, i) => out.push({ obj: id.timDosen, key: i, label: `Tim dosen ${i + 1}`, ref: `id:timDosen:${i}` }));
   doc.pustaka.forEach((p, i) => out.push({ obj: p, key: 'teks', label: `Pustaka ${i + 1}`, ref: `pustaka:${p.id}:teks`, rich: true }));
