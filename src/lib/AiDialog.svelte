@@ -138,15 +138,23 @@
               {/if}
             </div>
           </div>
-          <label class="f">
+          <div class="f" role="radiogroup" aria-label="Semester">
             <span>Semester (opsional)</span>
-            <select bind:value={c.semester}><option value="">—</option><option>GANJIL</option><option>GENAP</option></select>
-          </label>
+            <div class="inline">
+              {#each ['GANJIL', 'GENAP'] as v}
+                <label class="check"><input type="radio" name="ai-semester" value={v} bind:group={c.semester} /><span>{v === 'GANJIL' ? 'Ganjil' : 'Genap'}</span></label>
+              {/each}
+            </div>
+          </div>
           <label class="f"><span>Tahun akademik (opsional)</span><input bind:value={c.tahunAkademik} placeholder="mis. 2026/2027" /></label>
-          <label class="f">
+          <div class="f" role="radiogroup" aria-label="Sifat">
             <span>Sifat (opsional)</span>
-            <select bind:value={c.sifat}><option value="">—</option><option>WAJIB</option><option>PILIHAN</option></select>
-          </label>
+            <div class="inline">
+              {#each ['WAJIB', 'PILIHAN'] as v}
+                <label class="check"><input type="radio" name="ai-sifat" value={v} bind:group={c.sifat} /><span>{v === 'WAJIB' ? 'Wajib' : 'Pilihan'}</span></label>
+              {/each}
+            </div>
+          </div>
           <label class="f full"><span>Deskripsi mata kuliah</span><textarea rows="4" bind:value={c.deskripsi} placeholder="Gambaran isi dan tujuan mata kuliah, satu paragraf atau lebih."></textarea></label>
         </div>
       {:else if draft.page === 1}
@@ -462,7 +470,7 @@
   .f > span {
     font-weight: 600;
   }
-  .f input:not([type='checkbox']),
+  .f input:not([type='checkbox'], [type='radio']),
   .f select,
   .f textarea {
     width: 100%;
