@@ -131,10 +131,11 @@ export function describeAnchor(doc, ref) {
       if (!p) return null;
       return a === 'pekan' ? { label: `${pekan(p)} · pekan dan jenis`, quote: '' } : { label: `${pekan(p)} · Sub-CPMK`, quote: codes(doc.subCpmk, p.subCpmk) };
     }
-    if (a === 'lksem' || a === 'lksub') {
+    if (a === 'lksem' || a === 'lksub' || a === 'lkpus') {
       const l = byId(doc.lembarKerja, b);
       if (!l) return null;
-      return { label: `${l.kode || 'Lembar kerja'} · ${a === 'lksem' ? 'semester' : 'Sub-CPMK dan asesmen'}`, quote: '' };
+      const what = { lksem: 'semester', lksub: 'Sub-CPMK dan asesmen', lkpus: 'daftar rujukan' }[a];
+      return { label: `${l.kode || 'Lembar kerja'} · ${what}`, quote: '' };
     }
     return null;
   }

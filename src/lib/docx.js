@@ -477,10 +477,17 @@ function lembarKerja(doc, ctx, lk, media) {
     ['INDIKATOR DAN KRITERIA PENYELESAIAN', 'indikator'],
     ['JADWAL PELAKSANAAN', 'jadwal'],
     ['LAIN-LAIN', 'lainLain'],
-    ['DAFTAR RUJUKAN', 'rujukan']
+    ['DAFTAR RUJUKAN', 'pustaka']
   ];
   for (const [title, key] of sections) {
     rows.push({ h: 7, cells: [{ ...tc(W, title, { bold: true, fill: GRAY, size: 8.5 }), body: para(run(title, { bold: true, size: 8.5 }), { size: 8.5, keepNext: true }) }] });
+    if (key === 'pustaka') {
+      // Sama dengan layout.js: pustaka RPS terpilih dinomori ulang, lalu rujukan teks bebas lama (bila ada).
+      const chosen = ctx.pustakaUrut.filter((p) => lk.pustaka.includes(p.id));
+      rows.push({ h: 7, cells: [{ w: W, body: itemParas(chosen.map((p, i) => ({ prefix: `${i + 1}. `, text: p.teks })), { size: LS }) }] });
+      if (plainText(lk.rujukan ?? '').trim()) rows.push({ h: 7, cells: [tc(W, lk.rujukan, { size: LS })] });
+      continue;
+    }
     rows.push({ h: 7, cells: [tc(W, key ? lk[key] : joinDan(subs), { size: LS })] });
   }
   return table(rows, { pad: P });

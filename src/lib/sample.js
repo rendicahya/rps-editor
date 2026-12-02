@@ -50,7 +50,7 @@ const langkah = (kelas) =>
 const lk = (n, judul, asesmen, subCpmk, deskripsi, kelas, indikator, pekan) => ({
   id: 'lk' + n, kode: 'LK-' + n, judul, asesmen, subCpmk, bentukAktivitas: 'Tugas kelompok di rumah', deskripsi,
   metode: langkah(kelas), luaran: 'Laporan dan kode program', indikator: `${IDT} ${indikator}`,
-  jadwal: `Tugas diberikan pada pekan ke-${pekan}\nDikumpulkan sebelum pertemuan pekan ke-${pekan + 1} dimulai`, lainLain: RUBRIK, rujukan: ''
+  jadwal: `Tugas diberikan pada pekan ke-${pekan}\nDikumpulkan sebelum pertemuan pekan ke-${pekan + 1} dimulai`, lainLain: RUBRIK, pustaka: ['p1', 'p3'], rujukan: ''
 });
 
 export function sampleDocument() {

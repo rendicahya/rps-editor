@@ -3,7 +3,7 @@
 // Relasi antarbagian memakai `id`, bukan kode, sehingga kode (mis. "CPMK-051") bisa diganti tanpa memutus rujukan:
 //   cpmk.cpl[] → cpl.id, subCpmk.cpmk → cpmk.id, asesmen.porsi{subCpmk.id: angka},
 //   pertemuan.subCpmk[] → subCpmk.id, pertemuan.pustaka[] → pustaka.id,
-//   lembarKerja.asesmen → asesmen.id, lembarKerja.subCpmk[] → subCpmk.id.
+//   lembarKerja.asesmen → asesmen.id, lembarKerja.subCpmk[] → subCpmk.id, lembarKerja.pustaka[] → pustaka.id.
 // Matriks A/B/C di dokumen tidak disimpan; semuanya diturunkan dari data ini (lihat layout.js).
 import { normalizeMarkup, plainText } from './richtext.js';
 
@@ -70,7 +70,7 @@ export function newAsesmen() {
 export function newLembarKerja() {
   return {
     id: uid(), kode: '', judul: '', asesmen: null, subCpmk: [], bentukAktivitas: '', deskripsi: '', metode: '',
-    luaran: '', indikator: '', jadwal: '', lainLain: '', rujukan: ''
+    luaran: '', indikator: '', jadwal: '', lainLain: '', pustaka: [], rujukan: ''
   };
 }
 
@@ -122,7 +122,7 @@ export function removeItem(doc, list, id) {
     for (const a of doc.asesmen) delete a.porsi[id];
     for (const l of doc.lembarKerja) drop(l.subCpmk);
   }
-  if (list === 'pustaka') for (const p of doc.pertemuan) drop(p.pustaka);
+  if (list === 'pustaka') for (const p of [...doc.pertemuan, ...doc.lembarKerja]) drop(p.pustaka);
   if (list === 'asesmen') for (const l of doc.lembarKerja) if (l.asesmen === id) l.asesmen = null;
 }
 
@@ -409,14 +409,16 @@ export function normalizeDocument(raw) {
   const lembarKerja = makeList('lembarKerja', raw.lembarKerja, (x) => {
     const d = newLembarKerja();
     const o = {};
-    for (const k of Object.keys(d)) if (k !== 'id') o[k] = ['kode', 'judul'].includes(k) ? plain(x[k]) : rich(x[k]);
+    for (const k of Object.keys(d)) if (k !== 'id' && k !== 'pustaka') o[k] = ['kode', 'judul'].includes(k) ? plain(x[k]) : rich(x[k]);
     o.asesmen = x.asesmen;
     o.subCpmk = x.subCpmk;
+    o.pustaka = x.pustaka;
     return o;
   });
   for (const l of lembarKerja) {
     l.asesmen = lists.asesmen(l.asesmen);
     l.subCpmk = refs('subCpmk', l.subCpmk);
+    l.pustaka = refs('pustaka', l.pustaka);
   }
 
   const out = { format: FORMAT, version: VERSION, identitas, pustaka, cpl, cpmk, subCpmk, asesmen, pertemuan, lembarKerja };

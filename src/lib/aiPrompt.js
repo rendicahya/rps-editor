@@ -64,7 +64,7 @@ const EXAMPLE = {
       deskripsi: 'Mahasiswa diminta membuat kode program untuk menyelesaikan sebuah kasus …',
       metode: '1. Diberikan sebuah kasus\n2. Membuat kode class ADT\n3. Membuat laporan', luaran: 'Laporan dan kode program',
       indikator: 'Ketepatan mahasiswa menerapkan linked list', jadwal: 'Tugas diberikan pada pekan ke-3\nDikumpulkan sebelum pekan ke-4',
-      lainLain: 'Rubrik penilaian:\n• Kode program berjalan\n• Laporan lengkap', rujukan: ''
+      lainLain: 'Rubrik penilaian:\n• Kode program berjalan\n• Laporan lengkap', pustaka: [], rujukan: ''
     }
   ]
 };
@@ -91,7 +91,7 @@ ${identitas}
   - "waktu": mis. "2x50 menit" (kuliah: SKS teori × 50 menit; praktikum: SKS praktikum × 170 menit)
   - "materi", "pustaka": [id pustaka], "bobot": persen nilai pertemuan itu (angka, boleh 0 atau desimal seperti 0.5)
   - UTS biasanya pekan 8 dan UAS pekan 16.
-- lembarKerja: satu per tugas terstruktur (case based/proyek): { "id", "kode" ("LK-1", …), "judul", "asesmen": id asesmen, "subCpmk": [id], "bentukAktivitas", "deskripsi", "metode" (langkah pengerjaan), "luaran", "indikator", "jadwal", "lainLain" (mis. rubrik), "rujukan" }.
+- lembarKerja: satu per tugas terstruktur (case based/proyek): { "id", "kode" ("LK-1", …), "judul", "asesmen": id asesmen, "subCpmk": [id], "bentukAktivitas", "deskripsi", "metode" (langkah pengerjaan), "luaran", "indikator", "jadwal", "lainLain" (mis. rubrik), "pustaka": [id pustaka yang dirujuk], "rujukan": "" (biarkan kosong; daftar rujukan diambil dari "pustaka") }.
 - "id" unik dalam tiap daftar (mis. "c1", "m1", "s1", "a1", "w1", "lk1", "p1"); semua rujukan antarbagian memakai id tersebut.
 - Matriks CPMK–CPL, penilaian terhadap Sub-CPMK, dan rekap SIAKAD/OBE dihitung aplikasi dari relasi di atas; jangan menuliskannya.
 - Format teks: isian "deskripsi", "materi", "mediaLunak", "mediaKeras", "pengalamanBelajar", "prasyarat", serta teks CPL/CPMK/Sub-CPMK/pustaka/asesmen/pertemuan/lembar kerja boleh memakai <b>tebal</b>, <i>miring</i>, dan <u>garis bawah</u>. Jangan memakai Markdown (**…**) atau tag lain. Isian lain teks polos.
@@ -132,7 +132,7 @@ ${ins}
 ATURAN REVISI:
 - Ubah hanya bagian yang diminta instruksi; bagian lain disalin persis apa adanya (teks, format, urutan, dan "id").
 - Pertahankan "id" yang sudah ada. Item baru diberi id baru yang belum dipakai di daftarnya.
-- Bila item dihapus, hapus juga rujukan ke item itu (di "cpl" CPMK, "cpmk" Sub-CPMK, "porsi" asesmen, "subCpmk"/"pustaka" pertemuan, dan "asesmen"/"subCpmk" Lembar Kerja).
+- Bila item dihapus, hapus juga rujukan ke item itu (di "cpl" CPMK, "cpmk" Sub-CPMK, "porsi" asesmen, "subCpmk"/"pustaka" pertemuan, dan "asesmen"/"subCpmk"/"pustaka" Lembar Kerja).
 - Teks baru atau yang diubah tidak memakai format tebal (<b>), kecuali instruksi memintanya.
 - Bila instruksi tidak jelas atau tidak bisa dilakukan, tetap kembalikan dokumen utuh tanpa perubahan pada bagian itu.
 

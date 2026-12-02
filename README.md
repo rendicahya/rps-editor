@@ -27,7 +27,8 @@ Sudah ada:
   - Daftar nama (dosen pengelola, tim dosen), metode, dan pustaka diedit per butir: Enter menambah butir,
     Backspace di awal butir menggabungkannya dengan butir sebelumnya.
   - Klik sel relasi untuk memilih: Support CP (CPL), Support CPMK, Sub-CPMK pertemuan, pekan/jenis/pustaka
-    pertemuan (klik label pekan), asesmen dan Sub-CPMK Lembar Kerja, SKS, semester, sifat, tanggal penyusunan.
+    pertemuan (klik label pekan), asesmen dan Sub-CPMK Lembar Kerja, daftar rujukan Lembar Kerja (dipilih dari
+    pustaka RPS, dinomori ulang per lembar kerja), SKS, semester, sifat, tanggal penyusunan.
   - Nama mata kuliah, kode, program studi, fakultas, departemen, dan tahun diketik langsung di sampul dan kop
     halaman identitas. Nama universitas tetap (dari bawaan admin), tidak diedit di halaman.
   - Sorot baris CPL/CPMK/Sub-CPMK/asesmen/pertemuan (atau kop Lembar Kerja) untuk menaikkan, menurunkan,

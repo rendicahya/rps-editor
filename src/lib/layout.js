@@ -793,11 +793,20 @@ function layoutLembarKerja(doc, ctx, lk, index, pages) {
     ['INDIKATOR DAN KRITERIA PENYELESAIAN', 'indikator', 'Indikator dan kriteria'],
     ['JADWAL PELAKSANAAN', 'jadwal', 'Kapan diberikan dan dikumpulkan'],
     ['LAIN-LAIN', 'lainLain', 'mis. rubrik penilaian'],
-    ['DAFTAR RUJUKAN', 'rujukan', 'Rujukan']
+    ['DAFTAR RUJUKAN', 'pustaka']
   ];
   for (const [title, key, ph] of sections) {
     row(flow, [{ w: W, text: title, bold: true, fill: GRAY, size: 8.5, pad: 1.6 }], { minH: 7, keepNext: 8 });
-    if (key) {
+    if (key === 'pustaka') {
+      // Rujukan dipilih dari pustaka RPS (halaman identitas), diurutkan dan dinomori ulang untuk lembar kerja ini.
+      const chosen = ctx.pustakaUrut.filter((p) => lk.pustaka.includes(p.id));
+      const pick = { id: `pk:lkpus:${lk.id}`, type: 'multi', source: 'pustaka', path: [...P, 'pustaka'], label: `${name} · daftar rujukan (dari pustaka RPS)` };
+      row(flow, [{ w: W, size: LS, pad: 1.6, pick, items: chosen.length ? chosen.map((p, i) => ({ prefix: `${i + 1}. `, text: p.teks, keep: true })) : [{ text: '' }] }], { minH: 7 });
+      // Rujukan teks bebas dari versi lama tetap tampil dan bisa diedit sampai dikosongkan.
+      if (plainText(lk.rujukan ?? '').trim()) {
+        row(flow, [{ w: W, text: lk.rujukan, size: LS, pad: 1.6, field: R([...P, 'rujukan'], { label: `${name} · rujukan lain`, placeholder: 'Rujukan lain' }) }], { minH: 7 });
+      }
+    } else if (key) {
       row(flow, [{ w: W, text: lk[key], size: LS, pad: 1.6, field: R([...P, key], { label: `${name} · ${title.toLowerCase()}`, placeholder: ph }) }], { minH: 7 });
     } else {
       row(flow, [{

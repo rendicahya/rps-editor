@@ -181,7 +181,8 @@ const LISTS = [
       ['Indikator', (x) => txt(x.indikator)],
       ['Jadwal', (x) => txt(x.jadwal)],
       ['Lain-lain', (x) => txt(x.lainLain)],
-      ['Rujukan', (x) => txt(x.rujukan)]
+      ['Rujukan', (x, d) => (x.pustaka ?? []).map((id) => d.pustaka.findIndex((p) => p.id === id) + 1).filter((n) => n > 0).map((n) => `[${n}]`).join(' ')],
+      ['Rujukan lain', (x) => txt(x.rujukan)]
     ]
   }
 ];
