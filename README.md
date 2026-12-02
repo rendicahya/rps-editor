@@ -179,7 +179,7 @@ Sudah ada:
     masih kosong diisi dari katalog.
 
 - **Asisten AI** (tanpa kunci API: prompt disalin ke asisten AI pilihan, jawabannya ditempel kembali):
-  - *Susun RPS baru* dari deskripsi mata kuliah (16 pekan, asesmen, porsi Sub-CPMK, Lembar Kerja);
+  - *Susun RPS baru* (16 pekan, asesmen, porsi Sub-CPMK, Lembar Kerja) dari formulir bertahap: nama, kode, prodi, SKS, praktikum, semester, sifat, dan deskripsi mata kuliah; CPL, CPMK, Sub-CPMK, pokok bahasan, referensi, komponen penilaian, dan dosen bersifat opsional (yang diisi dipakai apa adanya, sisanya diusulkan AI);
   - *Impor RPS lama* dari PDF, Word, atau foto yang dilampirkan di chat AI;
   - *Revisi RPS ini* sesuai instruksi; hasilnya menggantikan dokumen aktif dan bisa di-Undo.
   - Jawaban boleh terbungkus ```json``` atau berisi kalimat pengantar; rujukan boleh berupa kode.

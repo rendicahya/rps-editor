@@ -2,7 +2,7 @@
   import Icon from './Icon.svelte';
   import TourButton from './TourButton.svelte';
   import { AI_TOUR } from './tourSteps.js';
-  import { aiPrompt, aiImportPrompt, aiRevisePrompt } from './aiPrompt.js';
+  import { aiPrompt, aiImportPrompt, aiRevisePrompt, blankCourse } from './aiPrompt.js';
   import * as ui from './ask.svelte.js';
   import { docTitle } from './model.js';
   import { app } from './store.svelte.js';
@@ -15,11 +15,21 @@
   let dialog;
   // mode: 'new' = susun RPS baru dari deskripsi; 'import' = salin RPS lama yang dilampirkan di chat AI;
   // 'revise' = ubah dokumen yang sedang dibuka sesuai instruksi.
-  const blank = { mode: 'new', description: '', note: '', instruction: '', keepKop: false, answer: '' };
+  // page: halaman formulir RPS baru (0 mata kuliah, 1 capaian, 2 materi & penilaian, 3 prompt & jawaban).
+  const blank = () => ({ mode: 'new', page: 0, course: blankCourse(), note: '', instruction: '', keepKop: false, answer: '' });
   function newDraft() {
-    const d = $state({ ...blank });
+    const d = $state(blank());
     return d;
   }
+  const PAGES = ['Mata kuliah', 'Capaian pembelajaran', 'Materi, referensi, penilaian', 'Prompt dan hasil'];
+  const LAST = PAGES.length - 1;
+  const onForm = $derived(draft.mode === 'new' && draft.page < LAST);
+  const go = (p) => (draft.page = Math.max(0, Math.min(LAST, p)));
+  // Tur: buka halaman formulir yang memuat sorotannya.
+  const tourSteps = AI_TOUR.map((s) => {
+    const p = /step1/.test(s.target ?? '') ? 0 : /step[234]|actions/.test(s.target ?? '') ? LAST : null;
+    return p === null ? s : { ...s, before: () => draft.mode === 'new' && (draft.page = p) };
+  });
   // Isian disimpan per dokumen: dokumen baru mulai kosong, kembali ke tab lama memulihkan drafnya.
   const drafts = new Map();
   const draft = $derived.by(() => {
@@ -36,7 +46,7 @@
         ? aiImportPrompt(draft.note, draft.keepKop, { ...DEFAULTS })
         : draft.mode === 'revise'
           ? aiRevisePrompt($state.snapshot(app.doc), draft.instruction)
-          : aiPrompt(draft.description, { ...DEFAULTS })
+          : aiPrompt($state.snapshot(draft.course), { ...DEFAULTS })
   );
 
   $effect(() => {
@@ -69,7 +79,7 @@
   function load() {
     const d = draft; // onpaste bisa memindahkan dialog ke dokumen lain
     if (onpaste(d.answer, d.mode === 'revise')) {
-      Object.assign(d, blank, { mode: d.mode });
+      Object.assign(d, blank(), { mode: d.mode });
       open = false;
     }
   }
@@ -79,7 +89,7 @@
   <header>
     <h2>RPS dengan bantuan AI</h2>
     <span class="grow"></span>
-    <TourButton steps={AI_TOUR} label="Tur singkat Asisten AI" />
+    <TourButton steps={tourSteps} label="Tur singkat Asisten AI" />
     <button type="button" class="x" onclick={() => (open = false)} aria-label="Tutup"><Icon name="x" size={14} /></button>
   </header>
   <div class="seg" role="tablist" aria-label="Jenis">
@@ -88,7 +98,16 @@
     <button role="tab" aria-selected={draft.mode === 'revise'} class:on={draft.mode === 'revise'} onclick={() => (draft.mode = 'revise')}><Icon name="pencil" size={15} />Revisi RPS ini</button>
   </div>
   {#if draft.mode === 'new'}
-    <p>Minta asisten AI menyusun RPS dari deskripsi mata kuliah, lalu buka hasilnya di sini untuk diperiksa, dirapikan, dan diekspor.</p>
+    <p>Isi data mata kuliah, lalu minta asisten AI menyusun RPS-nya. Isian bertanda (opsional) boleh dikosongkan: AI akan mengusulkannya.</p>
+    <ol class="steps" aria-label="Langkah">
+      {#each PAGES as label, p}
+        <li>
+          <button type="button" class:on={draft.page === p} class:done={draft.page > p} aria-current={draft.page === p ? 'step' : undefined} disabled={p > 0 && !draft.course.nama.trim()} onclick={() => go(p)}>
+            <span class="dot">{p + 1}</span><span class="lbl">{label}</span>
+          </button>
+        </li>
+      {/each}
+    </ol>
   {:else if draft.mode === 'revise'}
     <p>
       Minta asisten AI mengubah dokumen yang sedang dibuka{docTitle(app.doc) ? ` (${docTitle(app.doc)})` : ''}, misalnya
@@ -101,17 +120,63 @@
     </p>
   {/if}
 
+  {#if draft.mode === 'new' && onForm}
+    {@const c = draft.course}
+    <section data-help="step1" class="form">
+      {#if draft.page === 0}
+        <div class="grid">
+          <label class="f wide"><span>Nama mata kuliah</span><input bind:value={c.nama} placeholder="mis. Basis Data" /></label>
+          <label class="f"><span>Kode (opsional)</span><input bind:value={c.kode} placeholder="mis. COM60023" /></label>
+          <label class="f wide"><span>Program studi (opsional)</span><input bind:value={c.prodi} placeholder="mis. Teknik Informatika" /></label>
+          <label class="f"><span>SKS teori</span><input type="number" min="0" max="12" bind:value={c.sksTeori} placeholder="mis. 2" /></label>
+          <div class="f">
+            <span>Praktikum</span>
+            <div class="inline">
+              <label class="check"><input type="checkbox" bind:checked={c.praktikum} /><span>Ada praktikum</span></label>
+              {#if c.praktikum}
+                <label class="sks"><input type="number" min="1" max="6" bind:value={c.sksPraktikum} aria-label="SKS praktikum" /> SKS</label>
+              {/if}
+            </div>
+          </div>
+          <label class="f">
+            <span>Semester (opsional)</span>
+            <select bind:value={c.semester}><option value="">—</option><option>GANJIL</option><option>GENAP</option></select>
+          </label>
+          <label class="f"><span>Tahun akademik (opsional)</span><input bind:value={c.tahunAkademik} placeholder="mis. 2026/2027" /></label>
+          <label class="f">
+            <span>Sifat (opsional)</span>
+            <select bind:value={c.sifat}><option value="">—</option><option>WAJIB</option><option>PILIHAN</option></select>
+          </label>
+          <label class="f full"><span>Deskripsi mata kuliah</span><textarea rows="4" bind:value={c.deskripsi} placeholder="Gambaran isi dan tujuan mata kuliah, satu paragraf atau lebih."></textarea></label>
+        </div>
+      {:else if draft.page === 1}
+        <small class="hint">Tulis satu butir per baris, dengan kode bila ada (mis. "CPMK-061: Mampu merancang basis data relasional"). Kosongkan bila ingin diusulkan AI; kode dari kurikulum juga bisa dipasang nanti lewat tombol Kurikulum.</small>
+        <label class="f"><span>CPL yang dibebankan (opsional)</span><textarea rows="3" bind:value={c.cpl} placeholder="CPL005: Lulusan mampu …"></textarea></label>
+        <label class="f"><span>CPMK (opsional)</span><textarea rows="4" bind:value={c.cpmk} placeholder="CPMK-061: Mampu …"></textarea></label>
+        <label class="f"><span>Sub-CPMK (opsional)</span><textarea rows="5" bind:value={c.subCpmk} placeholder="Sub-CPMK-06101: Mampu menjelaskan model relasional"></textarea></label>
+      {:else}
+        <small class="hint">Satu butir per baris. Kosongkan bila ingin diusulkan AI.</small>
+        <label class="f"><span>Pokok bahasan (opsional)</span><textarea rows="3" bind:value={c.materi} placeholder="Model relasional&#10;SQL&#10;Normalisasi"></textarea></label>
+        <label class="f"><span>Referensi (opsional)</span><textarea rows="3" bind:value={c.pustaka} placeholder="Elmasri & Navathe, Fundamentals of Database Systems, 7th ed., Pearson, 2016&#10;(tambahkan &quot;pendukung&quot; di akhir baris untuk pustaka pendukung)"></textarea></label>
+        <label class="f"><span>Komponen penilaian (opsional)</span><textarea rows="3" bind:value={c.asesmen} placeholder="Tugas case based 1: 15%&#10;Kuis: 10%&#10;UTS: 30%&#10;UAS: 30%&#10;Praktikum: 15%"></textarea></label>
+        <label class="f"><span>Dosen pengelola (opsional)</span><input bind:value={c.dosen} placeholder="Nama lengkap dengan gelar, pisahkan dengan koma" /></label>
+        <label class="f"><span>Catatan lain (opsional)</span><textarea rows="2" bind:value={c.catatan} placeholder="mis. metode pembelajaran yang diutamakan, rumpun mata kuliah, prasyarat"></textarea></label>
+      {/if}
+    </section>
+    <div class="nav">
+      {#if draft.page > 0}<button type="button" class="btn" onclick={() => go(draft.page - 1)}>Kembali</button>{/if}
+      <span class="grow"></span>
+      {#if !c.nama.trim()}<small class="hint">Isi nama mata kuliah dulu.</small>{/if}
+      <button type="button" class="btn primary" disabled={!c.nama.trim()} onclick={() => go(draft.page + 1)}>{draft.page === LAST - 1 ? 'Lanjut ke prompt' : 'Lanjut'}</button>
+    </div>
+  {:else}
+  {#if draft.mode !== 'new'}
   <section data-help="step1">
-    <h3><span class="num">1</span><span>{#if draft.mode === 'import'}Lampirkan RPS lama ke AI{:else if draft.mode === 'revise'}Tulis instruksi revisi{:else}Tulis deskripsi mata kuliah{/if}</span></h3>
+    <h3><span class="num">1</span><span>{#if draft.mode === 'import'}Lampirkan RPS lama ke AI{:else}Tulis instruksi revisi{/if}</span></h3>
     {#if draft.mode === 'revise'}
       <label class="field">
         <textarea class="big" rows="10" aria-label="Instruksi revisi" bind:value={draft.instruction} placeholder="Contoh: tambahkan Lembar Kerja untuk CB-2; tulis ulang indikator pertemuan agar terukur; sesuaikan bobot pertemuan agar total 100%."></textarea>
       </label>
-    {:else if draft.mode === 'new'}
-      <label class="field">
-        <textarea class="big" rows="10" aria-label="Deskripsi mata kuliah" bind:value={draft.description} placeholder="Contoh: Basis Data (COM60023), prodi Teknik Informatika, 3 SKS (2 teori, 1 praktikum), semester genap 2025/2026, wajib. Dosen: … CPL005, CPMK-061 … Pokok bahasan: model relasional, SQL, normalisasi, transaksi. Penilaian: 2 tugas case based, kuis, UTS, UAS, praktikum."></textarea>
-      </label>
-      <small class="hint">Sebutkan kode dan teks CPL/CPMK dari kurikulum bila ada; atau pakai tombol Kurikulum setelah hasilnya dibuka.</small>
     {:else}
       <p>Buka chat baru di asisten AI, lalu lampirkan berkas RPS lama (unggah PDF/DOCX atau foto setiap halaman).</p>
       {#if hasDefaults()}
@@ -125,6 +190,12 @@
       </label>
     {/if}
   </section>
+  {:else}
+  <section data-help="step1" class="row mid">
+    <h3><span class="num">1</span><span>Data mata kuliah: {draft.course.nama.trim()}</span></h3>
+    <button type="button" class="btn" onclick={() => go(0)}>Ubah</button>
+  </section>
+  {/if}
 
   <section data-help="step2">
     <h3><span class="num">2</span><span>Salin prompt</span></h3>
@@ -167,6 +238,7 @@
     <h3><span class="num">5</span><span>{draft.mode === 'revise' ? 'Terapkan revisi' : 'Buka di editor'}</span></h3>
     <button type="button" class="btn primary" disabled={!draft.answer.trim()} onclick={load}>{draft.mode === 'revise' ? 'Terapkan revisi' : 'Buka di editor'}</button>
   </div>
+  {/if}
 </dialog>
 
 <style>
@@ -306,5 +378,139 @@
   }
   .actions h3 {
     margin: 0;
+  }
+  .steps {
+    display: flex;
+    gap: 0.3rem;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    flex: 1;
+    min-width: 0;
+  }
+  .steps button {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.35rem 0.2rem;
+    border: 0;
+    border-bottom: 3px solid var(--line);
+    background: none;
+    color: var(--muted);
+    font: 600 0.8rem var(--ui-font);
+    text-align: left;
+    cursor: pointer;
+  }
+  .steps button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .steps button.on {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .steps button.done {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .steps .dot {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--text);
+    font-size: 0.75rem;
+  }
+  .steps .on .dot,
+  .steps .done .dot {
+    background: var(--accent);
+    color: #fff;
+  }
+  .steps .lbl {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem 0.75rem;
+  }
+  .grid .wide {
+    grid-column: span 2;
+  }
+  .grid .full {
+    grid-column: 1 / -1;
+  }
+  .f {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    font-size: 0.82rem;
+  }
+  .f > span {
+    font-weight: 600;
+  }
+  .f input:not([type='checkbox']),
+  .f select,
+  .f textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .f textarea {
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .inline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2rem;
+  }
+  .inline .check {
+    margin: 0;
+  }
+  .sks {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .sks input {
+    width: 3.5rem;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  .mid {
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mid h3 {
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .grid .wide {
+      grid-column: auto;
+    }
+    .steps .lbl {
+      display: none;
+    }
   }
 </style>

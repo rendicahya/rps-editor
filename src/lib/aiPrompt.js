@@ -97,10 +97,46 @@ ${identitas}
 - Format teks: isian "deskripsi", "materi", "mediaLunak", "mediaKeras", "pengalamanBelajar", "prasyarat", serta teks CPL/CPMK/Sub-CPMK/pustaka/asesmen/pertemuan/lembar kerja boleh memakai <b>tebal</b>, <i>miring</i>, dan <u>garis bawah</u>. Jangan memakai Markdown (**…**) atau tag lain. Isian lain teks polos.
 - Baris baru ditulis \\n. Daftar: satu butir per baris, diawali "• " untuk poin atau "1. ", "2. ", … untuk nomor.`;
 
-/** `kop`: bawaan universitas/fakultas dari admin (lihat appDefaults.svelte.js); kosong = ikuti deskripsi. */
-export function aiPrompt(description = '', kop = {}) {
+/** Isian formulir "Susun RPS baru" di dialog Asisten AI. Semua teks; daftar ditulis satu butir per baris. */
+export const blankCourse = () => ({
+  nama: '', kode: '', prodi: '', sksTeori: '', praktikum: false, sksPraktikum: 1, semester: '', tahunAkademik: '', sifat: '',
+  deskripsi: '', cpl: '', cpmk: '', subCpmk: '', materi: '', pustaka: '', asesmen: '', dosen: '', catatan: ''
+});
+
+/** Isian formulir sebagai deskripsi mata kuliah untuk prompt; '' bila belum ada yang diisi. */
+export function courseText(c = {}) {
+  const t = (v) => String(v ?? '').trim();
+  const out = [];
+  const line = (label, v) => t(v) && out.push(`${label}: ${t(v)}`);
+  const block = (label, v) => t(v) && out.push(`${label}:\n${t(v)}`);
+  line('Nama mata kuliah', c.nama);
+  line('Kode mata kuliah', c.kode);
+  line('Program studi', c.prodi);
+  const teori = Math.max(0, Number(c.sksTeori) || 0);
+  const prak = c.praktikum ? Math.max(0, Number(c.sksPraktikum) || 0) : 0;
+  if (teori || prak) out.push(`SKS: ${teori + prak} (${teori} teori, ${prak ? `${prak} praktikum` : 'tanpa praktikum'})`);
+  else if (out.length) out.push(c.praktikum ? 'Praktikum: ada' : 'Praktikum: tidak ada');
+  line('Semester', [t(c.semester), t(c.tahunAkademik)].filter(Boolean).join(' '));
+  line('Sifat', c.sifat);
+  line('Dosen pengelola', c.dosen);
+  block('Deskripsi mata kuliah', c.deskripsi);
+  block('CPL yang dibebankan', c.cpl);
+  block('CPMK', c.cpmk);
+  block('Sub-CPMK', c.subCpmk);
+  block('Pokok bahasan', c.materi);
+  block('Referensi', c.pustaka);
+  block('Komponen penilaian', c.asesmen);
+  block('Catatan lain', c.catatan);
+  return out.join('\n');
+}
+
+/**
+ * `course`: isian formulir (lihat blankCourse) atau teks deskripsi bebas.
+ * `kop`: bawaan universitas/fakultas dari admin (lihat appDefaults.svelte.js); kosong = ikuti deskripsi.
+ */
+export function aiPrompt(course = '', kop = {}) {
   const desc =
-    description.trim() ||
+    (typeof course === 'string' ? course.trim() : courseText(course)) ||
     '[TULIS DI SINI: nama dan kode mata kuliah, prodi, SKS teori/praktikum, semester, dosen, CPL/CPMK yang didukung, pokok bahasan, dan rencana penilaian]';
   const today = todayIso();
   const year = today.slice(0, 4);
@@ -112,6 +148,11 @@ ${desc}
 ${formatRules(`- identitas: isi semua kolom yang disebut deskripsi. Nama dosen, koordinator, dan kaprodi yang tidak disebut diisi "" (jangan mengarang nama). "tglPenyusunan" diisi "${today}" dan "tahun" "${year}"${kopRule(kop) ? `, ${kopRule(kop)},` : ''} kecuali deskripsi menyebut lain.
 - CPL dan CPMK: gunakan yang disebut deskripsi apa adanya (kode dan teks). Bila tidak disebut, susun usulan dan beri kode "[lengkapi]" agar pengguna menggantinya dengan kode dari kurikulum prodi.
 - Pustaka: gunakan buku/artikel yang benar-benar ada; bila ragu, tulis "[lengkapi: …]" alih-alih mengarang judul.`)}
+- Bagian yang disebut deskripsi (CPMK, Sub-CPMK, pokok bahasan, referensi, komponen penilaian) dipakai apa adanya: jangan diganti, dikurangi, atau ditambah. Lengkapi hanya yang tidak disebut, misalnya relasi Sub-CPMK → CPMK, porsi, dan rincian pertemuan.
+- Sub-CPMK yang disebut tanpa CPMK induk dihubungkan ke CPMK yang paling sesuai. Bila CPMK disebut tetapi Sub-CPMK tidak, turunkan Sub-CPMK dari CPMK tersebut.
+- Referensi yang disebut menjadi "pustaka" (sitasi dirapikan seperlunya tanpa mengubah judul, penulis, dan tahun); "jenis" "utama", kecuali ditandai pendukung.
+- Komponen penilaian yang disebut menjadi "asesmen" satu per satu; bobot sesuai yang disebut, bila tidak disebut dibagi wajar sehingga total 100.
+- Bila mata kuliah tanpa praktikum, "sksPraktikum" 0 dan tidak ada pertemuan berjenis "praktikum".
 - Susun 16 pekan lengkap (termasuk UTS dan UAS), Sub-CPMK yang semuanya dinilai asesmen dan muncul di tabel pertemuan, serta Lembar Kerja untuk setiap asesmen berbentuk tugas/case based.
 - Gunakan bahasa Indonesia baku; istilah asing ditulis <i>miring</i>. Jangan memakai format tebal (<b>).
 
