@@ -244,7 +244,7 @@ function cover(doc, media) {
     { h: 38, exact: true, cells: [{ w: W, body: lines('RENCANA PEMBELAJARAN SEMESTER (RPS)', upper(id.prodi)) }] },
     { h: 52, exact: true, cells: [{ w: W, body: lines(upper(id.mataKuliah), plainText(id.kode)) }] },
     { h: 83, exact: true, cells: [{ w: W, body: para(logo(media, 46, 46), { size, align: 'center', line: 0 }) }] },
-    { h: 30, exact: true, cells: [{ w: W, body: lines(upper(id.universitas), upper(id.fakultas), plainText(id.tahun)) }] }
+    { h: 30, exact: true, cells: [{ w: W, body: lines(upper(id.fakultas), upper(id.universitas), plainText(id.tahun)) }] }
   ];
   return table(rows, { pad: 0, borders: false, center: true });
 }

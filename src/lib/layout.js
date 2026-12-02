@@ -410,8 +410,8 @@ function layoutCover(doc, pages) {
   const f = fit(LOGO, 46, 46);
   page.items.push({ t: 'image', src: LOGO.src, x: cx - f.w / 2, y: 122, w: f.w, h: f.h });
   block(205, [
-    { key: 'universitas', upper: true, fixed: true },
     { key: 'fakultas', upper: true, label: 'Fakultas' },
+    { key: 'universitas', upper: true, fixed: true },
     { key: 'tahun', label: 'Tahun' }
   ]);
   // Kode isian sampul berbeda dari halaman identitas agar data-field tetap unik.
