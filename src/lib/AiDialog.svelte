@@ -2,7 +2,7 @@
   import Icon from './Icon.svelte';
   import TourButton from './TourButton.svelte';
   import { AI_TOUR } from './tourSteps.js';
-  import { aiPrompt, aiImportPrompt, aiRevisePrompt, blankCourse } from './aiPrompt.js';
+  import { aiPrompt, aiImportPrompt, aiRevisePrompt, blankCourse, FAKULTAS_UB } from './aiPrompt.js';
   import * as ui from './ask.svelte.js';
   import { docTitle } from './model.js';
   import { app } from './store.svelte.js';
@@ -127,6 +127,13 @@
         <div class="grid">
           <label class="f wide"><span>Nama mata kuliah</span><input bind:value={c.nama} placeholder="mis. Basis Data" /></label>
           <label class="f"><span>Kode (opsional)</span><input bind:value={c.kode} placeholder="mis. COM60023" /></label>
+          <label class="f">
+            <span>Fakultas</span>
+            <select bind:value={c.fakultas}>
+              <option value="">{DEFAULTS.fakultas ? `Bawaan (${DEFAULTS.fakultas})` : '— pilih fakultas —'}</option>
+              {#each FAKULTAS_UB as f}<option value={f}>{f.replace(/^FAKULTAS /, 'Fakultas ').replace(/\B[A-Z]+/g, (w) => w.toLowerCase()).replace(/ Dan /g, ' dan ')}</option>{/each}
+            </select>
+          </label>
           <label class="f wide"><span>Program studi (opsional)</span><input bind:value={c.prodi} placeholder="mis. Teknik Informatika" /></label>
           <label class="f"><span>SKS teori</span><input type="number" min="0" max="12" bind:value={c.sksTeori} placeholder="mis. 2" /></label>
           <div class="f">

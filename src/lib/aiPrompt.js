@@ -97,9 +97,30 @@ ${identitas}
 - Format teks: isian "deskripsi", "materi", "mediaLunak", "mediaKeras", "pengalamanBelajar", "prasyarat", serta teks CPL/CPMK/Sub-CPMK/pustaka/asesmen/pertemuan/lembar kerja boleh memakai <b>tebal</b>, <i>miring</i>, dan <u>garis bawah</u>. Jangan memakai Markdown (**…**) atau tag lain. Isian lain teks polos.
 - Baris baru ditulis \\n. Daftar: satu butir per baris, diawali "• " untuk poin atau "1. ", "2. ", … untuk nomor.`;
 
+/** Fakultas di Universitas Brawijaya, ditulis seperti di kop RPS. */
+export const FAKULTAS_UB = [
+  'FAKULTAS EKONOMI DAN BISNIS',
+  'FAKULTAS HUKUM',
+  'FAKULTAS ILMU ADMINISTRASI',
+  'FAKULTAS ILMU BUDAYA',
+  'FAKULTAS ILMU KESEHATAN',
+  'FAKULTAS ILMU KOMPUTER',
+  'FAKULTAS ILMU SOSIAL DAN ILMU POLITIK',
+  'FAKULTAS KEDOKTERAN',
+  'FAKULTAS KEDOKTERAN GIGI',
+  'FAKULTAS KEDOKTERAN HEWAN',
+  'FAKULTAS MATEMATIKA DAN ILMU PENGETAHUAN ALAM',
+  'FAKULTAS PERIKANAN DAN ILMU KELAUTAN',
+  'FAKULTAS PERTANIAN',
+  'FAKULTAS PETERNAKAN',
+  'FAKULTAS TEKNIK',
+  'FAKULTAS TEKNOLOGI PERTANIAN',
+  'FAKULTAS VOKASI'
+];
+
 /** Isian formulir "Susun RPS baru" di dialog Asisten AI. Semua teks; daftar ditulis satu butir per baris. */
 export const blankCourse = () => ({
-  nama: '', kode: '', prodi: '', sksTeori: '', praktikum: false, sksPraktikum: 1, semester: '', tahunAkademik: '', sifat: '',
+  nama: '', kode: '', fakultas: '', prodi: '', sksTeori: '', praktikum: false, sksPraktikum: 1, semester: '', tahunAkademik: '', sifat: '',
   deskripsi: '', cpl: '', cpmk: '', subCpmk: '', materi: '', pustaka: '', asesmen: '', dosen: '', catatan: ''
 });
 
@@ -111,6 +132,7 @@ export function courseText(c = {}) {
   const block = (label, v) => t(v) && out.push(`${label}:\n${t(v)}`);
   line('Nama mata kuliah', c.nama);
   line('Kode mata kuliah', c.kode);
+  line('Fakultas', c.fakultas);
   line('Program studi', c.prodi);
   const teori = Math.max(0, Number(c.sksTeori) || 0);
   const prak = c.praktikum ? Math.max(0, Number(c.sksPraktikum) || 0) : 0;
