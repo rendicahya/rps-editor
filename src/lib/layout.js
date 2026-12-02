@@ -382,9 +382,6 @@ function derive(doc) {
 // Sampul (potret)
 // ---------------------------------------------------------------------------
 
-// Panel fakultas, departemen, dan program studi (lihat PageFields); dibuka dari kop dan sampul.
-const UNIT_PICK = { type: 'unit', label: 'Fakultas, departemen, dan program studi' };
-
 function layoutCover(doc, pages) {
   const id = doc.identitas;
   const page = newPageObj(pages, A4.short, A4.long);
@@ -399,9 +396,7 @@ function layoutCover(doc, pages) {
       const wrapped = wrap(value, size, true, W);
       if (wrapped.length) page.items.push(text(cx, y, wrapped, size, { bold: true, align: 'center' }));
       const n = Math.max(1, wrapped.length);
-      if (l.unit) {
-        page.fields.push({ kind: 'pick', ...UNIT_PICK, id: `pk:unit:${l.key}`, x: cx - W / 2, y, w: W, h: n * lh });
-      } else if (l.key && !l.fixed) {
+      if (l.key && !l.fixed) {
         page.fields.push({
           kind: 'text', ...F(['identitas', l.key]), x: cx - W / 2, y, w: W, h: n * lh, size, bold: true, align: 'center',
           upper: !!l.upper, label: l.label, placeholder: l.label
@@ -410,13 +405,13 @@ function layoutCover(doc, pages) {
       y += n * lh;
     }
   };
-  block(32, [{ text: 'RENCANA PEMBELAJARAN SEMESTER (RPS)' }, { key: 'prodi', upper: true, unit: true }]);
+  block(32, [{ text: 'RENCANA PEMBELAJARAN SEMESTER (RPS)' }, { key: 'prodi', upper: true, label: 'Program studi' }]);
   block(70, [{ key: 'mataKuliah', upper: true, label: 'Nama mata kuliah' }, { key: 'kode', label: 'Kode mata kuliah' }]);
   const f = fit(LOGO, 46, 46);
   page.items.push({ t: 'image', src: LOGO.src, x: cx - f.w / 2, y: 122, w: f.w, h: f.h });
   block(205, [
     { key: 'universitas', upper: true, fixed: true },
-    { key: 'fakultas', upper: true, unit: true },
+    { key: 'fakultas', upper: true, label: 'Fakultas' },
     { key: 'tahun', label: 'Tahun' }
   ]);
   // Kode isian sampul berbeda dari halaman identitas agar data-field tetap unik.
@@ -444,13 +439,17 @@ function layoutIdentitas(doc, ctx, pages) {
     flow.push({ t: 'image', src: LOGO.src, x: flow.x + 2, y: y + (h - f.h) / 2, w: f.w, h: f.h });
     const tx = flow.x + 32;
     const tw = W - 34;
-    const kop = (yy, size, bold, line) => flow.push(text(tx, yy, [line.trim()], size, { bold }));
-    kop(y + 3, 17, true, upper(id.universitas));
-    kop(y + 11, 12, false, upper(id.fakultas));
-    kop(y + 17.5, 10.5, false, `DEPARTEMEN ${upper(id.departemen)}`);
-    kop(y + 23, 10.5, false, `PROGRAM STUDI ${upper(id.prodi)}`);
-    // Nama universitas tetap; fakultas, departemen, dan prodi diubah lewat satu panel.
-    flow.page.fields.push({ kind: 'pick', ...UNIT_PICK, id: 'pk:unit', x: tx, y: y + 10.5, w: tw, h: h - 11 });
+    // key = null: teks tetap (nama universitas tidak diubah dari halaman).
+    const kop = (yy, size, bold, prefix, key, label) => {
+      flow.push(text(tx, yy, [`${prefix}${upper(id[key])}`.trim()], size, { bold }));
+      if (!label) return;
+      const off = prefix ? textWidth(prefix, size, bold) : 0;
+      flow.page.fields.push({ kind: 'text', ...I(key), x: tx + off, y: yy, w: tw - off, h: lineHeight(size), size, bold, align: 'left', upper: true, label, placeholder: label });
+    };
+    kop(y + 3, 17, true, '', 'universitas', null);
+    kop(y + 11, 12, false, '', 'fakultas', 'Fakultas');
+    kop(y + 17.5, 10.5, false, 'DEPARTEMEN ', 'departemen', 'Nama departemen');
+    kop(y + 23, 10.5, false, 'PROGRAM STUDI ', 'prodi', 'Nama program studi');
     flow.y += h;
   }
   row(flow, [val('RENCANA PEMBELAJARAN SEMESTER', W, { bold: true, align: 'center', size: 11 })]);

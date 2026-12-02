@@ -24,8 +24,7 @@ export const commentOn = (ref) => (notes.request = { ref });
  * Rujukan komentar untuk data-field isian. Isian yang tampil lebih dari sekali (identitas di Lembar Kerja,
  * kode asesmen di tabel kategori) dirujuk sama dengan isian aslinya.
  */
-export const noteRef = (field) =>
-  field ? field.replace(/^(cover|lk\d+):/, '').replace(/@.*$/, '').replace(/^pk:unit:.*/, 'pk:unit') : null;
+export const noteRef = (field) => (field ? field.replace(/^(cover|lk\d+):/, '').replace(/@.*$/, '') : null);
 
 /** Isian identitas yang hanya tampil di sampul (tidak ikut Cari). */
 const SAMPUL = { universitas: 'Universitas', fakultas: 'Fakultas', tahun: 'Tahun' };
@@ -101,10 +100,6 @@ const codes = (list, ids) => (ids ?? []).map((id) => byId(list, id)?.kode).filte
 /** { label, quote } isian `ref` pada dokumen saat ini; null bila isiannya sudah tidak ada. Tanpa `ref`: seluruh RPS. */
 export function describeAnchor(doc, ref) {
   if (!ref) return { label: 'Seluruh RPS', quote: '' };
-  if (ref === 'pk:unit') {
-    const u = doc.identitas;
-    return { label: 'Fakultas, departemen, dan program studi', quote: short([u.fakultas, u.departemen, u.prodi].filter((s) => s?.trim()).join(' · ')) };
-  }
   const [kind, a, b, c] = ref.split(':');
   const tf = textFields(doc).find((f) => f.ref === ref);
   if (tf) {
