@@ -1494,6 +1494,7 @@
               <Icon name="keyboard" />
               <strong>Pintasan keyboard</strong><small>Daftar semua pintasan · Ctrl+/</small>
             </button>
+            <p class="copyright">© 2026 Randy Cahya Wihandika. Hak cipta dilindungi (all rights reserved).</p>
           </div>
         {/if}
       </div>
@@ -1813,6 +1814,7 @@
     {:else}
       <p>Memuat…</p>
     {/if}
+    <small class="copyright">© 2026 Randy Cahya Wihandika. Hak cipta dilindungi.</small>
   </div>
 {/if}
 
