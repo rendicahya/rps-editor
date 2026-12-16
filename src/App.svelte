@@ -913,8 +913,13 @@
 
   // Komentar dari RPS mana pun yang menyebut akun ini.
   $effect(() => {
-    if (faculty.status !== 'in') return void (notes.mine = []);
-    return Faculty.watchMentions((list) => (notes.mine = list));
+    if (faculty.status !== 'in') {
+      notes.mine = [];
+      return;
+    }
+    return Faculty.watchMentions((list) => {
+      notes.mine = list;
+    });
   });
   // Bawaan RPS baru (universitas, fakultas) yang diatur admin; tetap memakai salinan di browser saat luring.
   $effect(() => {
